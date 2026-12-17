@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Failure Prediction</h3>
+<div class="row"><div class="col-md-6"><div class="card"><div class="card-body">
+<form method="post">
+ <div class="mb-3"><label class="form-label">Equipment</label>
+  <select name="equipment_id" class="form-select" required>
+   {% for e in equipment %}<option value="{{ e.id }}">{{ e.name }}</option>{% endfor %}
+  </select></div>
+ <div class="row">
+  <div class="col mb-3"><label class="form-label">Temperature (°C)</label><input type="number" step="0.1" name="temperature" class="form-control" required></div>
+  <div class="col mb-3"><label class="form-label">Vibration (mm/s)</label><input type="number" step="0.01" name="vibration" class="form-control" required></div>
+ </div><div class="row">
+  <div class="col mb-3"><label class="form-label">Pressure (psi)</label><input type="number" step="0.1" name="pressure" class="form-control" required></div>
+  <div class="col mb-3"><label class="form-label">Operating Hours</label><input type="number" step="1" name="operating_hours" class="form-control" required></div>
+ </div>
+ <button class="btn btn-dark">Predict</button>
+</form></div></div></div>
+{% if result %}
+<div class="col-md-6"><div class="card text-white risk-{{ result.level }}"><div class="card-body text-center">
+ <h6>Predicted Risk Level</h6><h1>{{ result.level }}</h1>
+ <p class="mb-3">Failure probability: {{ result.prob }}%</p>
+ {% if result.level != 'Low' %}<a class="btn btn-light" href="{{ url_for('maintenance', equipment_id=result.equipment_id) }}">Schedule Maintenance</a>{% endif %}
+</div></div></div>{% endif %}
+</div>
+{% endblock %}

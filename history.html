@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Service History</h3>
+<form class="row g-2 mb-3" method="get">
+ <div class="col-md-4"><select name="equipment_id" class="form-select">
+  <option value="">All equipment</option>
+  {% for e in equipment %}<option value="{{ e.id }}" {{ 'selected' if eid==e.id }}>{{ e.name }}</option>{% endfor %}
+ </select></div>
+ <div class="col-md-5"><input name="q" value="{{ q }}" class="form-control" placeholder="Search name or remarks"></div>
+ <div class="col-md-3"><button class="btn btn-dark">Filter</button> <a class="btn btn-link" href="{{ url_for('history') }}">Reset</a></div>
+</form>
+<div class="card mb-4"><div class="card-header">Completed Maintenance</div><table class="table mb-0">
+<tr><th>Machine</th><th>Scheduled</th><th>Completed</th><th>Remarks</th></tr>
+{% for r in records %}<tr><td>{{ r.name }}</td><td>{{ r.scheduled_date }}</td><td>{{ r.completed_on }}</td><td>{{ r.remarks }}</td></tr>
+{% else %}<tr><td colspan="4" class="text-muted">No completed maintenance found.</td></tr>{% endfor %}</table></div>
+<div class="card"><div class="card-header">Recent Predictions</div><table class="table mb-0">
+<tr><th>Machine</th><th>Probability</th><th>Risk</th><th>Time</th></tr>
+{% for p in preds %}<tr><td>{{ p.name }}</td><td>{{ (p.failure_probability*100)|round(1) }}%</td>
+ <td><span class="badge risk-{{ p.risk_level }}">{{ p.risk_level }}</span></td><td>{{ p.predicted_at }}</td></tr>
+{% else %}<tr><td colspan="4" class="text-muted">No predictions yet.</td></tr>{% endfor %}</table></div>
+{% endblock %}

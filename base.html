@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Equipment Failure Prediction{% endblock %}</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>.risk-Low{background:#198754}.risk-Medium{background:#fd7e14}.risk-High{background:#dc3545}</style>
+</head><body class="bg-light">
+{% if session.user %}
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-4"><div class="container">
+  <a class="navbar-brand" href="{{ url_for('dashboard') }}">⚙ Predictive Maintenance</a>
+  <div class="navbar-nav me-auto">
+    <a class="nav-link" href="{{ url_for('dashboard') }}">Dashboard</a>
+    <a class="nav-link" href="{{ url_for('equipment_list') }}">Equipment</a>
+    <a class="nav-link" href="{{ url_for('predict') }}">Predict</a>
+    <a class="nav-link" href="{{ url_for('maintenance') }}">Maintenance</a>
+    <a class="nav-link" href="{{ url_for('history') }}">History</a>
+  </div>
+  <span class="navbar-text me-3">{{ session.user }}</span>
+  <a class="btn btn-outline-light btn-sm" href="{{ url_for('logout') }}">Logout</a>
+</div></nav>
+{% endif %}
+<div class="container">
+  {% with msgs = get_flashed_messages(with_categories=true) %}
+    {% for cat, m in msgs %}<div class="alert alert-{{ cat }}">{{ m }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</div>
+{% block scripts %}{% endblock %}
+</body></html>

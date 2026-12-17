@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h3>Maintenance Scheduling</h3>
+<div class="card mb-4"><div class="card-body">
+<form method="post" class="row g-2 align-items-end">
+ <div class="col-md-3"><label class="form-label">Equipment</label>
+  <select name="equipment_id" class="form-select" required>
+   {% for e in equipment %}<option value="{{ e.id }}" {{ 'selected' if preselect==e.id }}>{{ e.name }}</option>{% endfor %}
+  </select></div>
+ <div class="col-md-3"><label class="form-label">Date</label><input type="date" name="scheduled_date" class="form-control" required></div>
+ <div class="col-md-4"><label class="form-label">Remarks</label><input name="remarks" class="form-control"></div>
+ <div class="col-md-2"><button class="btn btn-dark w-100">Schedule</button></div>
+</form></div></div>
+<div class="card"><table class="table mb-0">
+<tr><th>Machine</th><th>Scheduled</th><th>Status</th><th>Remarks</th><th>Completed</th><th>Update</th></tr>
+{% for m in items %}<tr>
+ <td>{{ m.name }}</td><td>{{ m.scheduled_date }}</td>
+ <td><span class="badge bg-{{ {'Pending':'secondary','In Progress':'warning','Completed':'success'}[m.status] }}">{{ m.status }}</span></td>
+ <td>{{ m.remarks }}</td><td>{{ m.completed_on or '-' }}</td>
+ <td><form method="post" action="{{ url_for('maintenance_status', mid=m.id) }}" class="d-flex gap-1">
+  <select name="status" class="form-select form-select-sm">
+   {% for s in ['Pending','In Progress','Completed'] %}<option {{ 'selected' if m.status==s }}>{{ s }}</option>{% endfor %}
+  </select><button class="btn btn-sm btn-outline-dark">Save</button></form></td></tr>
+{% else %}<tr><td colspan="6" class="text-muted">No maintenance records.</td></tr>{% endfor %}
+</table></div>
+{% endblock %}

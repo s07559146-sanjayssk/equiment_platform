@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<h3 class="mb-3">Dashboard</h3>
+<div class="row g-3 mb-4">
+  <div class="col-md-3"><div class="card text-center"><div class="card-body"><h2>{{ total }}</h2>Total Machines</div></div></div>
+  {% for lvl in ['Low','Medium','High'] %}
+  <div class="col-md-3"><div class="card text-center text-white risk-{{ lvl }}"><div class="card-body"><h2>{{ counts[lvl] }}</h2>{{ lvl }} Risk</div></div></div>
+  {% endfor %}
+</div>
+<div class="row g-3">
+  <div class="col-md-4"><div class="card"><div class="card-body">
+    <h6>Risk Distribution</h6><canvas id="riskChart"></canvas></div></div></div>
+  <div class="col-md-8">
+    <div class="card mb-3"><div class="card-header bg-danger text-white">High Risk Machines</div>
+    <table class="table mb-0"><tr><th>Machine</th><th>Location</th><th>Failure Probability</th><th></th></tr>
+    {% for h in high %}<tr><td>{{ h.name }}</td><td>{{ h.location }}</td><td>{{ (h.failure_probability*100)|round(1) }}%</td>
+      <td><a class="btn btn-sm btn-outline-dark" href="{{ url_for('maintenance', equipment_id=h.id) }}">Schedule</a></td></tr>
+    {% else %}<tr><td colspan="4" class="text-muted">No high-risk machines.</td></tr>{% endfor %}</table></div>
+    <div class="card"><div class="card-header">Upcoming Maintenance</div>
+    <table class="table mb-0"><tr><th>Machine</th><th>Date</th><th>Status</th></tr>
+    {% for m in upcoming %}<tr><td>{{ m.name }}</td><td>{{ m.scheduled_date }}</td><td>{{ m.status }}</td></tr>
+    {% else %}<tr><td colspan="3" class="text-muted">Nothing scheduled.</td></tr>{% endfor %}</table></div>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+new Chart(document.getElementById('riskChart'), {type:'doughnut',
+  data:{labels:['Low','Medium','High'],
+        datasets:[{data:[{{ counts.Low }},{{ counts.Medium }},{{ counts.High }}],
+                   backgroundColor:['#198754','#fd7e14','#dc3545']}]}});
+</script>
+{% endblock %}
