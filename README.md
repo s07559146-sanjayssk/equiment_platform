@@ -1,0 +1,1 @@
+# equiment_platform
